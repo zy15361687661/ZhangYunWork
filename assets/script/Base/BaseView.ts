@@ -1,0 +1,178 @@
+import { _decorator, Component, find, Node } from 'cc';
+import { GameView_Ani, GameView_Cengji, GameView_Msg } from '../Message/UIMgr';
+import MsgMgr from '../Message/MsgMgr';
+const { ccclass, property } = _decorator;
+
+@ccclass('BaseView')
+export default class BaseView extends Component {
+    /** 层级 */
+    protected _cengji: number = GameView_Cengji.UI;
+    /** UI节点 */
+    protected _uiNode: Node | null = null;
+    /** 窗口节点 */
+    protected _window: Node | null = null;
+    /** 引导节点 */
+    protected _yindao: Node | null = null;
+    /** Loading节点 */
+    protected _loading: Node | null = null;
+    /** 提示节点 */
+    protected _tips: Node | null = null;
+    /**动画类型 */
+    protected _aniType: number = GameView_Ani.Null;
+    /**界面消息名称 */
+    protected _msgname: string = "";
+    /**界面是否显示 */
+    protected _isShow: boolean = false;
+
+    protected EventList: { msgenum: string, eventCb: Function }[] = [];
+
+    /**
+     * 初始化组件
+     */
+    public init() {
+        let _znode = find(`Canvas/Camera/Main/GameView`);
+        if (_znode) {
+            this._uiNode = _znode.getChildByName("UI");
+            this._window = _znode.getChildByName("Window");
+            this._yindao = _znode.getChildByName("Yindao");
+            this._loading = _znode.getChildByName("Loading");
+            this._tips = _znode.getChildByName("Tip");
+        } else {
+            console.error("主体预制GameView不存在，请检查是否有误");
+        }
+        this.EventList = [];
+        this.addEvent();
+        this._cengji = GameView_Cengji.UI;
+        this._aniType = GameView_Ani.Null;
+    }
+
+    /**设置界面消息名称 */
+    public set msgname(name: string) {
+        this._msgname = name;
+    }
+    /**获得界面消息名称 */
+    public get msgname(): string {
+        return this._msgname;
+    }
+
+    public get isShow(): boolean {
+        return this._isShow;
+    }
+
+    /**注册消息 */
+    addEvent() {
+        MsgMgr.on(this._msgname + GameView_Msg.Show, this.show, this)
+        MsgMgr.on(this._msgname + GameView_Msg.Close, this.close, this)
+        MsgMgr.on(this._msgname + GameView_Msg.Hide, this.hide, this)
+
+        const t_name = this._msgname + GameView_Msg.Show;
+        console.log("界面注册消息:" + t_name);
+
+    }
+
+    /**移除消息 */
+    removeEvent() {
+        MsgMgr.off(this._msgname + GameView_Msg.Show, this.show, this)
+        MsgMgr.off(this._msgname + GameView_Msg.Close, this.close, this)
+        MsgMgr.off(this._msgname + GameView_Msg.Hide, this.hide, this)
+
+    }
+
+    /**注册界面所需的消息 */
+    addUIEvent() {
+        for (let i = 0; i < this.EventList.length; i++) {
+            MsgMgr.on(this.EventList[i].msgenum, this.EventList[i].eventCb, this);
+        }
+    }
+
+    /**移除界面所需的消息 */
+    removeUIEvent() {
+        for (let i = 0; i < this.EventList.length; i++) {
+            MsgMgr.off(this.EventList[i].msgenum, this.EventList[i].eventCb, this);
+        }
+    }
+
+    /**
+     * 展示界面
+     */
+    public show() {
+        this._isShow = true;
+        if (this.node.parent) {
+            this.node.active = true;
+            return;
+        }
+        this.addUIEvent();
+        this.addParent();
+        this.setViewPos();
+        MsgMgr.emit(GameView_Msg.Show, this.msgname);
+    }
+
+    /**关闭界面 */
+    public close() {
+        this._isShow = false;
+        this.removeEvent();
+        this.removeUIEvent();
+        this.node.removeFromParent();
+        this.node.destroy();
+        MsgMgr.emit(GameView_Msg.Close, this.msgname);
+    }
+
+    /**隐藏界面 */
+    public hide() {
+        this._isShow = false;
+        this.node.active = false;
+        MsgMgr.emit(GameView_Msg.Hide, this.msgname);
+    }
+
+    /**
+     * 添加到对应层级上
+     */
+    private addParent() {
+        if (!this._uiNode || !this._window || !this._yindao || !this._loading || !this._tips) {
+            console.error("某些节点未找到，请检查是否有误");
+            return;
+        }
+
+        switch (this._cengji) {
+            case GameView_Cengji.UI:
+                this.node.setParent(this._uiNode);
+                break;
+            case GameView_Cengji.Window:
+                this.node.setParent(this._window);
+                break;
+            case GameView_Cengji.Yindao:
+                this.node.setParent(this._yindao);
+                break;
+            case GameView_Cengji.Loading:
+                this.node.setParent(this._loading);
+                break;
+            case GameView_Cengji.Tip:
+                this.node.setParent(this._tips);
+                break;
+            default:
+                console.error("层级类型错误，请检查是否有误");
+                break;
+        }
+    }
+
+    /**
+     * 设置到位置
+     */
+    private setViewPos() {
+        this.node.setPosition(0, 0, 0);
+    }
+
+
+
+    start() {
+
+    }
+
+    update(deltaTime: number) {
+
+    }
+}
+
+
+
+
