@@ -1,13 +1,14 @@
 ﻿# =============================================================
 # Codex 全自动模式独立入口
 # 用途：需要 Codex 自主执行文件操作（生成/修改/删除）时运行本脚本
-# 参数：-a never 关闭人工审批；-s danger-full-access 放开文件系统沙箱
-#       （当前 CLI 0.178.x 已移除 --full-auto，改用上述等价参数组合）
-# 注意：本脚本为“全自动专用入口”，日常“先列方案-确认”工作请用普通 codex 会话。
+# 特性：加载 autofull profile（-p autofull），不再逐条请求人工审批
+#       文件系统/网络完全放开（-s danger-full-access 已在 profile 内）
+# ⚠ 安全约束：仅当用户明确下达「全自动执行」指令时，才运行本脚本。
+#   日常「先列方案-确认」工作请用普通 codex 会话，不要运行本脚本。
 # =============================================================
 
 $ProjectRoot = "D:\work\cocoscreator\Duizhan\ZhangYunWork"
 $CodexExe = "C:\Users\Administrator\AppData\Local\OpenAI\Codex\bin\45e19b7046936a1c\codex.exe"
 
 Write-Host "==> 启动 Codex 全自动模式（工作目录: $ProjectRoot）" -ForegroundColor Yellow
-& $CodexExe -a never -s danger-full-access -C $ProjectRoot
+& $CodexExe -p autofull -C $ProjectRoot
