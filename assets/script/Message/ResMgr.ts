@@ -1,4 +1,4 @@
-import { Asset, AssetManager, assetManager, Camera, director, dragonBones, find, game, ImageAsset, isValid, JsonAsset, Material, Node, Prefab, Rect, RenderTexture, resources, sp, Sprite, SpriteAtlas, SpriteFrame, TextAsset, Texture2D, TiledMap, TiledMapAsset, UITransform } from "cc";
+import { Asset, AssetManager, assetManager, AudioClip, Camera, director, dragonBones, find, game, ImageAsset, isValid, JsonAsset, Material, Node, Prefab, Rect, RenderTexture, resources, sp, Sprite, SpriteAtlas, SpriteFrame, TextAsset, Texture2D, TiledMap, TiledMapAsset, UITransform } from "cc";
 /**分包加载类型 */
 export enum BundleType {
     /**登录（主体为登录模块） */
@@ -472,11 +472,11 @@ export default class ResMgr {
             let _fun = (_data: AssetManager.Bundle) => {
                 _data.preload(url, type, (err, res) => {
                     if (err) {
-                        console.error("分包加载失败,url:" + url + "错误信息:", err);
+                        console.error("分包预加载失败,url:" + url + "错误信息:", err);
                         cb && cb(false, null);
                         resolve(null);
                     } else {
-                        console.log("分包加载成功,url:" + url);
+                        console.log("分包预加载成功,url:" + url);
                         cb && cb(true, res);
                         resolve(null);
                     };
@@ -596,8 +596,8 @@ export default class ResMgr {
     * @param url 
     * @param callback 
     */
-    public static fenbaoPreLoad_Prefab(url: string, callback: Function, bundlesname: string) {
-        this.fenbaoPreLoad(url, Prefab, bundlesname, (issuccess, prefab) => {
+    public static async fenbaoPreLoad_Prefab(url: string, callback: Function, bundlesname: string) {
+        await this.fenbaoPreLoad(url, Prefab, bundlesname, (issuccess, prefab) => {
             callback && callback(issuccess, prefab);
         });
     }
@@ -840,6 +840,39 @@ export default class ResMgr {
      */
     public static fenbaorelease_Spine(url: string, bundlesname: string) {
         this.fenbaorelease("spine/" + url, sp.SkeletonData, bundlesname);
+    }
+
+    /**
+     * 分包加载音頻数据
+     * @param url 
+     * @param callback 
+     * @param bundlesname 
+     */
+    public static async fenbaoLoad_Sound(url: string, callback: Function, bundlesname: string) {
+        await this.fenbaoLoad(url, AudioClip, bundlesname, (issuccess, json) => {
+            callback && callback(issuccess, json);
+        });
+    }
+
+    /**
+     * 分包预加载音頻数据
+     * @param url 
+     * @param callback 
+     * @param bundlesname 
+     */
+    public static fenbaoPreLoad_Sound(url: string, callback: Function, bundlesname: string) {
+        this.fenbaoPreLoad(url, AudioClip, bundlesname, (issuccess, json) => {
+            callback && callback(issuccess, json);
+        });
+    }
+
+    /**
+     * 分包释放音頻数据
+     * @param url 
+     * @param bundlesname 
+     */
+    public static fenbaorelease_Sound(url: string, bundlesname: string) {
+        this.fenbaorelease(url, JsonAsset, bundlesname);
     }
 
     /**

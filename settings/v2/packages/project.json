@@ -3,10 +3,11 @@
   "general": {
     "designResolution": {
       "width": 750,
-      "height": 1350
+      "height": 1334
     }
   },
   "script": {
     "preserveSymlinks": true
-  }
+  },
+  "custom_joint_texture_layouts": []
 }

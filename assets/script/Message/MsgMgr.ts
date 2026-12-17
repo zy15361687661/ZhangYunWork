@@ -75,7 +75,7 @@ export default class MsgMgr{
     {
         if(this._list[type])
         {
-            let len:number = this._list[type].length;
+            const len:number = this._list[type].length;
             for(let i:number=0;i<len;i++)
             {
                 try{
@@ -88,8 +88,8 @@ export default class MsgMgr{
         }
         if(this._once[type])
         {
-            let len:number = this._once[type].length;
-            for(let i:number=0;i<len;i++)
+            const t_len:number = this._once[type].length;
+            for(let i:number=0;i<t_len;i++)
             {
                 this._once[type][i].call(this._onceTarget[type][i],arg1,arg2,arg3,arg4,arg5,arg6);
             }
