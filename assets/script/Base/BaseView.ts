@@ -1,4 +1,4 @@
-import { _decorator, Component, find, Node } from 'cc';
+import { _decorator, Component, find, Node, view } from 'cc';
 import { GameView_Ani, GameView_Cengji, GameView_Msg } from '../Message/UIMgr';
 import MsgMgr from '../Message/MsgMgr';
 const { ccclass, property } = _decorator;
@@ -25,6 +25,12 @@ export default class BaseView extends Component {
     protected _isShow: boolean = false;
 
     protected EventList: { msgenum: string, eventCb: Function }[] = [];
+    /**底部节点 */
+    protected downNode:Node = null;
+    /**顶部节点 */
+    protected upNode:Node = null;
+    /**中心节点 */
+    protected centerNode:Node = null;
 
     /**
      * 初始化组件
@@ -62,18 +68,15 @@ export default class BaseView extends Component {
     /**注册消息 */
     addEvent() {
         MsgMgr.on(this._msgname + GameView_Msg.Show, this.show, this)
-        MsgMgr.on(this._msgname + GameView_Msg.Close, this.close, this)
+        MsgMgr.on(this._msgname + GameView_Msg.Close, this.uiClose, this)
         MsgMgr.on(this._msgname + GameView_Msg.Hide, this.hide, this)
-
-        const t_name = this._msgname + GameView_Msg.Show;
-        console.log("界面注册消息:" + t_name);
-
+        // const t_name = this._msgname + GameView_Msg.Show;
     }
 
     /**移除消息 */
     removeEvent() {
         MsgMgr.off(this._msgname + GameView_Msg.Show, this.show, this)
-        MsgMgr.off(this._msgname + GameView_Msg.Close, this.close, this)
+        MsgMgr.off(this._msgname + GameView_Msg.Close, this.uiClose, this)
         MsgMgr.off(this._msgname + GameView_Msg.Hide, this.hide, this)
 
     }
@@ -83,6 +86,8 @@ export default class BaseView extends Component {
         for (let i = 0; i < this.EventList.length; i++) {
             MsgMgr.on(this.EventList[i].msgenum, this.EventList[i].eventCb, this);
         }
+        console.log(`界面:${this.msgname}注册消息${JSON.stringify(this.EventList)}`);
+        
     }
 
     /**移除界面所需的消息 */
@@ -90,6 +95,16 @@ export default class BaseView extends Component {
         for (let i = 0; i < this.EventList.length; i++) {
             MsgMgr.off(this.EventList[i].msgenum, this.EventList[i].eventCb, this);
         }
+         console.log(`界面:${this.msgname}移除消息${JSON.stringify(this.EventList)}`);
+    }
+
+    protected onLoad(): void {
+        this.downNode = find("down",this.node);
+        this.upNode = find("up",this.node);
+        this.centerNode = find("center",this.node);
+        const size_y = (view.getVisibleSize().height - 1334) / 2;
+        if(this.downNode) this.downNode.setPosition(this.downNode.position.x, this.downNode.position.y - size_y);
+        if(this.upNode) this.upNode.setPosition(this.upNode.position.x, this.upNode.position.y + size_y);
     }
 
     /**
@@ -108,7 +123,7 @@ export default class BaseView extends Component {
     }
 
     /**关闭界面 */
-    public close() {
+    public uiClose() {
         this._isShow = false;
         this.removeEvent();
         this.removeUIEvent();
